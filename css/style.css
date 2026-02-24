@@ -1,0 +1,275 @@
+/* Custom styles for calendar */
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #282828;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #504945;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #665c54;
+}
+
+/* Calendar grid */
+.calendar-grid {
+  display: grid;
+  border: 1px solid #504945;
+}
+
+.calendar-header-cell {
+  padding: 0.75rem;
+  text-align: center;
+  font-weight: 600;
+  background: #3c3836;
+  border-bottom: 1px solid #504945;
+  color: #d5c4a1;
+}
+
+.calendar-time-cell {
+  padding: 0.5rem;
+  text-align: right;
+  font-size: 0.75rem;
+  color: #928374;
+  border-right: 1px solid #504945;
+  min-width: 60px;
+}
+
+.calendar-day-cell {
+  min-height: 100px;
+  border: 1px solid #504945;
+  position: relative;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.calendar-day-cell:hover {
+  background: #3c3836;
+}
+
+.calendar-day-cell.today {
+  background: rgba(131, 165, 152, 0.1);
+}
+
+.calendar-day-number {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  font-size: 0.875rem;
+  color: #928374;
+}
+
+.calendar-day-cell.today .calendar-day-number {
+  color: #83a598;
+  font-weight: 600;
+}
+
+/* Week view time slots */
+.week-time-slot {
+  height: 48px;
+  border-bottom: 1px solid #3c3836;
+  position: relative;
+}
+
+.week-time-slot:hover {
+  background: rgba(131, 165, 152, 0.05);
+}
+
+.week-time-slot.hour-mark {
+  border-bottom: 1px solid #504945;
+}
+
+/* Event styling */
+.calendar-event {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  padding: 2px 6px;
+  font-size: 0.75rem;
+  border-radius: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  z-index: 10;
+}
+
+.calendar-event:hover {
+  opacity: 0.85;
+}
+
+.calendar-event.color-blue {
+  background: #83a598;
+  color: #282828;
+}
+
+.calendar-event.color-green {
+  background: #b8bb26;
+  color: #282828;
+}
+
+.calendar-event.color-yellow {
+  background: #fabd2f;
+  color: #282828;
+}
+
+.calendar-event.color-orange {
+  background: #fe8019;
+  color: #282828;
+}
+
+.calendar-event.color-purple {
+  background: #d3869b;
+  color: #282828;
+}
+
+.calendar-event.color-aqua {
+  background: #8ec07c;
+  color: #282828;
+}
+
+/* Month view events */
+.month-event {
+  padding: 1px 4px;
+  margin: 1px 2px;
+  font-size: 0.7rem;
+  border-radius: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* Day view */
+.day-view-container {
+  min-height: calc(100vh - 200px);
+}
+
+.day-view-header {
+  border-bottom: 1px solid #504945;
+  padding-bottom: 1rem;
+}
+
+.day-events-list {
+  padding-top: 1rem;
+}
+
+.day-event {
+  margin: 8px 0;
+  padding: 12px 16px;
+  border-radius: 8px;
+  white-space: normal;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.day-event:hover {
+  opacity: 0.9;
+}
+
+.day-event.color-blue {
+  background: #83a598;
+  color: #282828;
+}
+
+.day-event.color-green {
+  background: #b8bb26;
+  color: #282828;
+}
+
+.day-event.color-yellow {
+  background: #fabd2f;
+  color: #282828;
+}
+
+.day-event.color-orange {
+  background: #fe8019;
+  color: #282828;
+}
+
+.day-event.color-purple {
+  background: #d3869b;
+  color: #282828;
+}
+
+.day-event.color-aqua {
+  background: #8ec07c;
+  color: #282828;
+}
+
+.day-event-time {
+  font-weight: bold;
+  font-size: 0.875rem;
+}
+
+.day-event-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+.day-event-description {
+  font-size: 0.875rem;
+  margin-top: 8px;
+  opacity: 0.9;
+  white-space: pre-wrap;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.day-event-link {
+  color: #282828;
+  text-decoration: underline;
+  word-break: break-all;
+}
+
+.day-event-link:hover {
+  opacity: 0.8;
+}
+
+/* Current time indicator */
+.current-time-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: #fb4934;
+  z-index: 20;
+}
+
+.current-time-line::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: -3px;
+  width: 8px;
+  height: 8px;
+  background: #fb4934;
+  border-radius: 50%;
+}
+
+/* Animation for loading */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+/* Date picker dark mode fix */
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.8);
+}

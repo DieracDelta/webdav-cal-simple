@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            gruvbox: {
+              bg: '#282828',
+              bg1: '#3c3836',
+              bg2: '#504945',
+              bg3: '#665c54',
+              fg: '#ebdbb2',
+              fg1: '#d5c4a1',
+              red: '#fb4934',
+              green: '#b8bb26',
+              yellow: '#fabd2f',
+              blue: '#83a598',
+              purple: '#d3869b',
+              aqua: '#8ec07c',
+              orange: '#fe8019',
+              gray: '#928374',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-gruvbox-bg text-gruvbox-fg min-h-screen">
+  <!-- Login Modal -->
+  <div id="login-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+    <div class="bg-gruvbox-bg1 p-6 rounded-lg shadow-xl w-96">
+      <h2 class="text-xl font-bold mb-4 text-gruvbox-yellow">CalDAV Login</h2>
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-sm text-gruvbox-fg1 mb-1">CalDAV URL</label>
+          <input type="text" id="caldav-url" value="/caldav/"
+            class="w-full px-3 py-2 bg-gruvbox-bg2 border border-gruvbox-bg3 rounded text-gruvbox-fg focus:outline-none focus:border-gruvbox-blue">
+        </div>
+        <div>
+          <label class="block text-sm text-gruvbox-fg1 mb-1">Username</label>
+          <input type="text" id="username" value="jrestivo"
+            class="w-full px-3 py-2 bg-gruvbox-bg2 border border-gruvbox-bg3 rounded text-gruvbox-fg focus:outline-none focus:border-gruvbox-blue">
+        </div>
+        <div>
+          <label class="block text-sm text-gruvbox-fg1 mb-1">Password</label>
+          <input type="password" id="password"
+            class="w-full px-3 py-2 bg-gruvbox-bg2 border border-gruvbox-bg3 rounded text-gruvbox-fg focus:outline-none focus:border-gruvbox-blue">
+        </div>
+        <button type="submit"
+          class="w-full py-2 bg-gruvbox-blue text-gruvbox-bg font-semibold rounded hover:bg-gruvbox-aqua transition">
+          Connect
+        </button>
+        <p id="login-error" class="text-gruvbox-red text-sm hidden"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="app" class="hidden">
+    <!-- Header -->
+    <header class="bg-gruvbox-bg1 border-b border-gruvbox-bg2 px-6 py-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-4">
+          <h1 class="text-2xl font-bold text-gruvbox-yellow">Calendar</h1>
+          <select id="calendar-select"
+            class="px-3 py-1 bg-gruvbox-bg2 border border-gruvbox-bg3 rounded text-gruvbox-fg focus:outline-none">
+          </select>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <!-- View Toggle -->
+          <div class="flex bg-gruvbox-bg2 rounded overflow-hidden">
+            <button id="view-day" class="px-4 py-2 text-sm font-medium text-gruvbox-fg hover:bg-gruvbox-bg3">Day</button>
+            <button id="view-week" class="px-4 py-2 text-sm font-medium bg-gruvbox-blue text-gruvbox-bg">Week</button>
+            <button id="view-month" class="px-4 py-2 text-sm font-medium text-gruvbox-fg hover:bg-gruvbox-bg3">Month</button>
+          </div>
+
+          <!-- Navigation -->
+          <div class="flex items-center gap-2">
+            <button id="nav-prev" class="p-2 hover:bg-gruvbox-bg2 rounded">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+              </svg>
+            </button>
+            <button id="nav-today" class="px-3 py-1 text-sm bg-gruvbox-bg2 hover:bg-gruvbox-bg3 rounded">Today</button>
+            <button id="nav-next" class="p-2 hover:bg-gruvbox-bg2 rounded">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+              </svg>
+            </button>
+          </div>
+
+          <span id="current-range" class="text-lg font-medium text-gruvbox-fg1"></span>
+
+          <!-- New Event Button -->
+          <button id="new-event-btn"
+            class="px-4 py-2 bg-gruvbox-green text-gruvbox-bg font-semibold rounded hover:bg-gruvbox-aqua transition">
+            + New Event
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Calendar Container -->
+    <main class="p-6">
+      <div id="calendar-container" class="bg-gruvbox-bg1 rounded-lg overflow-hidden">
+        <!-- Calendar will be rendered here -->
+      </div>
+    </main>
+  </div>
+
+  <!-- Event Modal -->
+  <div id="event-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+    <div class="bg-gruvbox-bg1 p-6 rounded-lg shadow-xl w-[500px]">
+      <h2 id="event-modal-title" class="text-xl font-bold mb-4 text-gruvbox-yellow">New Event</h2>
+      <form id="event-form" class="space-y-4">
+        <div>
+          <label class="block text-sm text-gruvbox-fg1 mb-1">Title</label>
+          <input type="text" id="event-title" required
+            class="w-full px-3 py-2 bg-gruvbox-bg2 border border-gruvbox-bg3 rounded text-gruvbox-fg focus:outline-none focus:border-gruvbox-blue">
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm text-gruvbox-fg1 mb-1">Start Date</label>
+            <input type="date" id="event-start-date" required
+              class="w-full px-3 py-2 bg-gruvbox-bg2 border border-gruvbox-bg3 rounded text-gruvbox-fg focus:outline-none focus:border-gruvbox-blue">
+          </div>
+          <div>
+            <label class="block text-sm text-gruvbox-fg1 mb-1">Start Time</label>
+            <input type="time" id="event-start-time" required
+              class="w-full px-3 py-2 bg-gruvbox-bg2 border border-gruvbox-bg3 rounded text-gruvbox-fg focus:outline-none focus:border-gruvbox-blue">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm text-gruvbox-fg1 mb-1">End Date</label>
+            <input type="date" id="event-end-date" required
+              class="w-full px-3 py-2 bg-gruvbox-bg2 border border-gruvbox-bg3 rounded text-gruvbox-fg focus:outline-none focus:border-gruvbox-blue">
+          </div>
+          <div>
+            <label class="block text-sm text-gruvbox-fg1 mb-1">End Time</label>
+            <input type="time" id="event-end-time" required
+              class="w-full px-3 py-2 bg-gruvbox-bg2 border border-gruvbox-bg3 rounded text-gruvbox-fg focus:outline-none focus:border-gruvbox-blue">
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm text-gruvbox-fg1 mb-1">Description</label>
+          <textarea id="event-description" rows="3"
+            class="w-full px-3 py-2 bg-gruvbox-bg2 border border-gruvbox-bg3 rounded text-gruvbox-fg focus:outline-none focus:border-gruvbox-blue resize-none"></textarea>
+        </div>
+        <div class="flex gap-3 pt-2">
+          <button type="submit"
+            class="flex-1 py-2 bg-gruvbox-blue text-gruvbox-bg font-semibold rounded hover:bg-gruvbox-aqua transition">
+            Save
+          </button>
+          <button type="button" id="event-delete-btn"
+            class="px-4 py-2 bg-gruvbox-red text-gruvbox-bg font-semibold rounded hover:opacity-80 transition hidden">
+            Delete
+          </button>
+          <button type="button" id="event-cancel-btn"
+            class="px-4 py-2 bg-gruvbox-bg2 text-gruvbox-fg rounded hover:bg-gruvbox-bg3 transition">
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Loading Spinner -->
+  <div id="loading" class="fixed inset-0 bg-black/30 flex items-center justify-center z-40 hidden">
+    <div class="w-12 h-12 border-4 border-gruvbox-blue border-t-transparent rounded-full animate-spin"></div>
+  </div>
+
+  <script src="js/caldav.js"></script>
+  <script src="js/calendar.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
